@@ -2,10 +2,15 @@ name: Build MathForge Studio
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'ci/android-only/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      android_only:
+        description: 'Skip Windows and Web; build Android only'
+        type: boolean
+        default: false
 
 jobs:
   build-android-apk:
@@ -33,7 +38,7 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon -PofficialReposOnly=true
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
@@ -42,6 +47,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
   build-windows-and-web:
+    if: ${{ (github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/ci/android-only/')) && (github.event_name != 'workflow_dispatch' || !inputs.android_only) }}
     name: Windows Single-File EXE & Mobile Web HTML
     runs-on: windows-latest
     steps:
