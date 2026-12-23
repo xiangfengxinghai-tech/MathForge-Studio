@@ -963,11 +963,27 @@
     const structBarEl = container.querySelector('[data-wps-structbar]');
     const enterHintEl = container.querySelector('[data-wps-enterhint]');
     const sinkEl = container.querySelector('[data-wps-sink]');
+    const sysKbBtn = container.querySelector('[data-nav="syskb"]');
     const srcFoldEl = container.querySelector('.wps-source-fold');
     const srcBackdropEl = container.querySelector('[data-wps-src-backdrop]');
     const srcOpenBtn = container.querySelector('[data-wps-srcbtn]');
     const srcCloseBtn = container.querySelector('[data-wps-srcclose]');
     const srcTa = container.querySelector('[data-wps-source]');
+
+    if (isMobile && sinkEl) {
+      sinkEl.readOnly = true;
+      sinkEl.setAttribute('inputmode', 'none');
+    }
+
+    function dismissSystemKeyboard() {
+      if (!isMobile || !sinkEl) return;
+      if (document.activeElement === sinkEl) {
+        try { sinkEl.blur(); } catch (_) {}
+      }
+      sinkEl.setAttribute('inputmode', 'none');
+      sinkEl.readOnly = true;
+      if (sysKbBtn) sysKbBtn.classList.remove('active');
+    }
 
     function openSourceSheet() {
       if (!srcFoldEl) return;
@@ -991,21 +1007,73 @@
       }
     }
 
+    let fastPointerActive = false;
+    let lastFastUpTs = 0;
+    let lastFastDownTs = 0;
+    let lastFastX = 0;
+    let lastFastY = 0;
+    let lastPaletteRebuildTs = 0;
+
+    if (isMobile) {
+      window.addEventListener('pointerdown', e => {
+        if (!container.isConnected) return;
+        fastPointerActive = false;
+        lastFastUpTs = 0;
+        lastFastDownTs = 0;
+        const t = e.target;
+        if (t !== sinkEl && !(t && t.closest && t.closest('[data-nav="syskb"]'))) {
+          dismissSystemKeyboard();
+        }
+      }, true);
+      const markFastUp = () => {
+        if (!container.isConnected) return;
+        if (fastPointerActive) {
+          fastPointerActive = false;
+          lastFastUpTs = performance.now();
+        }
+      };
+      window.addEventListener('pointerup', markFastUp, true);
+      window.addEventListener('pointercancel', markFastUp, true);
+      document.addEventListener('click', e => {
+        if (!container.isConnected || !e.isTrusted) return;
+        if (e.detail === 0 && !e.clientX && !e.clientY) return;
+        const now = performance.now();
+        const recent = fastPointerActive || (now - lastFastUpTs) < 420 || (now - lastFastDownTs) < 480;
+        if (!recent) return;
+        const dx = Math.abs((e.clientX || 0) - lastFastX);
+        const dy = Math.abs((e.clientY || 0) - lastFastY);
+        if (dx < 24 && dy < 24) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          lastFastUpTs = 0;
+          lastFastDownTs = 0;
+        }
+      }, true);
+    }
+
     function bindFastKey(btn, fn, fbKind) {
       if (!btn) return;
       if (isMobile) {
         btn.addEventListener('pointerdown', e => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
-          btn._wpsFastTs = performance.now();
+          fastPointerActive = true;
+          lastFastDownTs = performance.now();
+          lastFastX = e.clientX || 0;
+          lastFastY = e.clientY || 0;
+          btn._wpsFastTs = lastFastDownTs;
           btn.classList.add('is-pressed');
           setTimeout(() => btn.classList.remove('is-pressed'), 110);
           triggerFeedback(fbKind);
           fn();
         });
       }
-      btn.addEventListener('click', () => {
-        if (isMobile && btn._wpsFastTs && (performance.now() - btn._wpsFastTs) < 420) return;
+      btn.addEventListener('click', e => {
+        const now = performance.now();
+        if (isMobile && (
+          (btn._wpsFastTs && (now - btn._wpsFastTs) < 500) ||
+          (e.isTrusted && (now - lastFastUpTs) < 420 && (now - lastPaletteRebuildTs) < 480)
+        )) return;
         triggerFeedback(fbKind);
         fn();
       });
@@ -1199,6 +1267,7 @@
     }
 
     function renderPalette() {
+      lastPaletteRebuildTs = performance.now();
       const cat = RIBBON_CATS.find(c => c.id === activeCat) || RIBBON_CATS[0];
       syncQuickAlg2nd();
       palEl.innerHTML = cat.items.map(it => {
@@ -1211,13 +1280,8 @@
       palEl.querySelectorAll('[data-item]').forEach(btn => {
         bindFastKey(btn, () => {
           const id = btn.dataset.item;
-          const used2nd = btn.classList.contains('is-2nd-alt');
           if (id.startsWith('ch:')) insertChar(id.slice(3));
           else insertTemplate(id);
-          if (used2nd && shift2nd) {
-            shift2nd = false;
-            renderPalette();
-          }
         }, 'key');
       });
     }
@@ -1894,6 +1958,10 @@
       activeLineIdx = 0;
       activeSlotId = lines[0].id;
       caretIdx = 0;
+      if (shift2nd) {
+        shift2nd = false;
+        renderPalette();
+      }
       render();
     }
 
@@ -2190,12 +2258,14 @@
       }
     });
 
-    // Prevent ANY keypad/ribbon/toolbar button inside the editor from stealing focus!
-    container.addEventListener('mousedown', e => {
-      if (e.target && e.target.closest('button')) {
-        e.preventDefault();
-      }
-    });
+    // Prevent keypad/ribbon/toolbar buttons from stealing desktop physical keyboard focus (desktop only; mobile must allow blur!)
+    if (!isMobile) {
+      container.addEventListener('mousedown', e => {
+        if (e.target && e.target.closest('button')) {
+          e.preventDefault();
+        }
+      });
+    }
 
     function isOtherEditableElement(el) {
       if (!el || el === sinkEl || el === document.body || el === document.documentElement) return false;
@@ -2290,7 +2360,10 @@
         e._wpsHandled = true;
         e.preventDefault();
         if (e.shiftKey) addLine();
-        else onRun();
+        else {
+          onRun();
+          dismissSystemKeyboard();
+        }
         return;
       }
       if (e.key === '=' && !e.ctrlKey && !e.metaKey && !e.altKey && isPureNumericDraft()) {
@@ -2315,6 +2388,13 @@
       if (sinkEl.value) {
         pasteTextAtCaret(sinkEl.value);
         sinkEl.value = '';
+      }
+    });
+    sinkEl.addEventListener('blur', () => {
+      if (isMobile) {
+        sinkEl.setAttribute('inputmode', 'none');
+        sinkEl.readOnly = true;
+        if (sysKbBtn) sysKbBtn.classList.remove('active');
       }
     });
     sinkEl.addEventListener('keydown', handleEditorKeyDown);
@@ -2410,7 +2490,24 @@
     container.querySelectorAll('[data-nav]').forEach(btn => {
       const nav = btn.dataset.nav;
       if (nav === 'syskb') {
-        btn.addEventListener('click', () => { triggerFeedback('key'); sinkEl.focus(); });
+        let sysKbWasOpen = false;
+        btn.addEventListener('pointerdown', () => {
+          sysKbWasOpen = !!(isMobile && document.activeElement === sinkEl && !sinkEl.readOnly);
+        });
+        btn.addEventListener('click', () => {
+          triggerFeedback('key');
+          const isOpenNow = !!(document.activeElement === sinkEl && !sinkEl.readOnly);
+          const shouldDismiss = sysKbWasOpen || isOpenNow;
+          sysKbWasOpen = false;
+          if (shouldDismiss) {
+            dismissSystemKeyboard();
+          } else {
+            sinkEl.readOnly = false;
+            sinkEl.removeAttribute('inputmode');
+            sinkEl.focus();
+            if (sysKbBtn) sysKbBtn.classList.add('active');
+          }
+        });
         return;
       }
       const fbKind = (nav === 'run' || nav === 'clear' || nav === 'bksp') ? 'action' : 'key';
@@ -2431,10 +2528,6 @@
         const usedAlt = !!(shift2nd && btn.dataset.altTpl);
         const tpl = usedAlt ? btn.dataset.altTpl : btn.dataset.tpl;
         insertTemplate(tpl);
-        if (usedAlt && shift2nd) {
-          shift2nd = false;
-          renderPalette();
-        }
       }, 'key');
     });
 

@@ -761,6 +761,7 @@ body.theme-light .wps-cat-tab.wps-2nd-btn { color: #b45309; }
   position: relative;
   flex-shrink: 0;
   min-width: 0;
+  min-height: 46px;
   padding: 6px 2px 5px;
   border-radius: 9px;
   border: 1px solid var(--border);
@@ -783,10 +784,11 @@ body.theme-light .wps-cat-tab.wps-2nd-btn { color: #b45309; }
 .wps-mobile .wps-tpl-btn {
   min-width: 0;
   padding: 3px 2px;
-  min-height: 38px;
+  height: 43px;
+  min-height: 43px;
 }
 .wps-mobile .wps-tpl-btn.has-alt {
-  padding-top: 10px;
+  padding: 10px 2px 3px;
 }
 .wps-tpl-btn.is-2nd-alt,
 .wps-key.is-2nd-alt {
@@ -932,6 +934,11 @@ body.theme-light .wps-tpl-alt-hint {
   border-color: rgba(129, 140, 248, 0.28);
   color: #c7d2fe;
   font-size: 11.5px;
+}
+.wps-key.nav.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.28));
+  border-color: var(--accent);
+  color: var(--accent);
 }
 body.theme-light .wps-key.nav { color: #3730a3; }
 
@@ -1199,6 +1206,7 @@ body.theme-light .wps-nkey.danger { color: #dc2626; }
     font-size: 13.5px;
   }
   .wps-wrap.wps-mobile .wps-tpl-btn {
-    min-height: 34px;
+    height: 36px;
+    min-height: 36px;
   }
 }

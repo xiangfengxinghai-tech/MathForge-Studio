@@ -7,7 +7,7 @@
 **100% 离线优先的跨平台统一科学计算器 · 2D/3D 数学建模 · 全学段知识与刷题工作台**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-6366f1.svg)](https://github.com/xiangfengxinghai-tech/MathForge-Studio/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.1-6366f1.svg)](https://github.com/xiangfengxinghai-tech/MathForge-Studio/releases)
 [![Platforms](https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20Web-10b981.svg)](#快速下载与体验)
 [![Offline First](https://img.shields.io/badge/Offline-100%25%20Pure%20Offline-f59e0b.svg)](#核心功能亮点)
 

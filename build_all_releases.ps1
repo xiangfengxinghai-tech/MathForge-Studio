@@ -9,7 +9,11 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
 Write-Host "[1/5] 同步核心引擎到 Windows & Android 工程 ..." -ForegroundColor Cyan
 powershell -ExecutionPolicy Bypass -File (Join-Path $proj "windows\build_windows.ps1") | Out-Null
-powershell -ExecutionPolicy Bypass -File (Join-Path $proj "android\build_apk.ps1") | Out-Null
+if ($SkipApk) {
+  powershell -ExecutionPolicy Bypass -File (Join-Path $proj "android\build_apk.ps1") -SyncOnly | Out-Null
+} else {
+  powershell -ExecutionPolicy Bypass -File (Join-Path $proj "android\build_apk.ps1") | Out-Null
+}
 
 Write-Host "[2/5] 打包 Windows 单文件绿色版 EXE ..." -ForegroundColor Cyan
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"

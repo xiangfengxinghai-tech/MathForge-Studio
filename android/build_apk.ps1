@@ -1,4 +1,5 @@
 ﻿# MathForge Studio — Android 手机端资源同步与 APK 编译脚本
+param([switch]$SyncOnly)
 $ErrorActionPreference = "Stop"
 
 $androidDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -10,6 +11,10 @@ Write-Host "[1/2] 同步核心数学与 2D/3D 引擎到 android\app\src\main\ass
 New-Item -ItemType Directory -Force -Path $engineDst | Out-Null
 Copy-Item -Path (Join-Path $coreDir "*") -Destination $engineDst -Force
 Write-Host "核心引擎同步完成！" -ForegroundColor Green
+
+if ($SyncOnly) {
+    exit 0
+}
 
 Write-Host "[2/2] 检查本机 JDK 17 与 Android SDK 环境 ..."
 $javaCmd = Get-Command java -ErrorAction SilentlyContinue

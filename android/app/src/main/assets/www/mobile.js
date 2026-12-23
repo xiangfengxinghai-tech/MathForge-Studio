@@ -88,6 +88,9 @@
   }
 
   function switchPage(pageName, subOpt, skipHistory) {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      try { document.activeElement.blur(); } catch (_) {}
+    }
     const target = ['calc', 'graph', 'study'].includes(pageName) ? pageName : 'calc';
     if (!skipHistory && target !== currentPage) {
       pageHistory.push(currentPage);
