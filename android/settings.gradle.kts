@@ -1,9 +1,6 @@
-val isCi = System.getenv("CI") == "true"
-val useCnMirror = !isCi && System.getenv("USE_CN_MIRROR") == "1"
-
 pluginManagement {
     repositories {
-        if (useCnMirror) {
+        if (System.getenv("CI") != "true" && System.getenv("USE_CN_MIRROR") == "1") {
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
             maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
@@ -17,7 +14,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        if (useCnMirror) {
+        if (System.getenv("CI") != "true" && System.getenv("USE_CN_MIRROR") == "1") {
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
         }
