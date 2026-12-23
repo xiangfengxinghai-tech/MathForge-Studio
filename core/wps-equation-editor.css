@@ -1,0 +1,1204 @@
+/* ==========================================================================
+   MathForge Studio — Unified 2D WYSIWYG Formula Canvas & Standard Calculator Keypad
+   Zero horizontal scrolling for digits/operators on mobile & desktop!
+   ========================================================================== */
+
+.wps-wrap,
+.wps-wrap * {
+  box-sizing: border-box;
+}
+
+.wps-wrap {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wps-wrap.wps-mobile {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 5px;
+}
+
+/* 2D Structured Formula Display Canvas */
+.wps-canvas-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+.wps-mobile .wps-canvas-card {
+  flex: 1;
+  min-height: 144px;
+  overflow: hidden;
+  padding: 6px 9px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.wps-canvas-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wps-canvas-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wps-enter-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.1);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.wps-mobile .wps-enter-hint {
+  display: none;
+}
+
+.wps-canvas-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.wps-mobile .wps-canvas-tools .mfs-mini-btn {
+  padding: 4px 7px;
+  font-size: 11.5px;
+}
+
+/* Contextual Structure Resize Bar (+Row/-Row/+Col/-Col for matrix/det/vec/sys/cases) */
+.wps-struct-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.wps-sb-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 2px;
+}
+
+.wps-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.wps-mobile .wps-lines {
+  flex: 1;
+  min-height: 58px;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 1px;
+}
+
+.wps-line-row {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: 6px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 54px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.wps-mobile .wps-line-row {
+  padding: 7px 10px;
+  min-height: 46px;
+  border-radius: 10px;
+}
+.wps-mobile .wps-line-row:only-child {
+  min-height: 100%;
+  align-items: flex-start;
+}
+.wps-line-row.active-line {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+}
+
+.wps-line-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-right: 6px;
+  border-right: 1px solid var(--border);
+}
+
+.wps-ln-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.wps-ln-del {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.wps-ln-del:hover { color: #fb7185; background: rgba(251, 113, 133, 0.14); }
+
+.wps-line-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px 2px;
+  display: flex;
+  align-items: center;
+  -webkit-overflow-scrolling: touch;
+}
+.wps-mobile .wps-line-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  align-items: flex-start;
+}
+
+.wps-live-slot {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* Hidden Keyboard Sink (Desktop Physical Typing + Optional Mobile IME) */
+.wps-kbd-sink {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  caret-color: transparent;
+  pointer-events: none;
+}
+
+/* Hide fake canvas caret cleanly whenever focus moves to another <input>/<textarea> (Helper / Raw Source / AI) */
+.wps-wrap.wps-unfocused .wps-caret {
+  display: none;
+}
+.wps-wrap.wps-unfocused .wps-line-row.active-line {
+  border-color: var(--border);
+  box-shadow: none;
+}
+.wps-wrap.wps-unfocused .wps-slot.is-subslot.is-active {
+  background: rgba(148, 163, 184, 0.08);
+  box-shadow: none;
+  border: 1px dashed rgba(148, 163, 184, 0.36);
+}
+
+/* Structured Math Nodes */
+.wps-slot {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 26px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--text-main, var(--text, #f1f5f9));
+  cursor: text;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.wps-mobile .wps-slot {
+  font-size: 17px;
+}
+.wps-mobile .wps-slot.is-root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  row-gap: 6px;
+  width: 100%;
+  white-space: normal;
+}
+.wps-mobile .wps-slot.is-subslot,
+.wps-mobile .wps-node-wrap {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.wps-chunk {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wps-empty-hint {
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  opacity: 0.72;
+  margin-left: 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.wps-slot.is-subslot {
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  background: rgba(148, 163, 184, 0.05);
+  min-width: 18px;
+  min-height: 20px;
+  justify-content: center;
+  padding: 1px 4px;
+}
+
+/* Seamless filled math subslots on Desktop — generous tappable touch targets on Mobile! */
+.wps-slot.is-subslot:not(.is-empty):not(.is-active) {
+  border-color: transparent;
+  background: transparent;
+  min-width: 0;
+  padding: 0 2px;
+}
+.wps-mobile .wps-slot.is-subslot {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.wps-mobile .wps-bigop .wps-slot.is-subslot:not(.is-active),
+.wps-mobile .wps-frac .wps-slot.is-subslot:not(.is-active),
+.wps-mobile .wps-mat-grid .wps-slot.is-subslot:not(.is-active),
+.wps-mobile .wps-sqrt .wps-slot.is-subslot:not(.is-active),
+.wps-mobile .wps-sup-exp .wps-slot.is-subslot:not(.is-active),
+.wps-mobile .wps-sub-idx .wps-slot.is-subslot:not(.is-active) {
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.08);
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+}
+
+/* Unfilled non-active placeholder stays calm neutral slate — ONLY the single active slot glows cyan-blue! */
+.wps-slot.is-empty.is-subslot:not(.is-active) {
+  background: rgba(148, 163, 184, 0.06);
+  border: 1px dashed rgba(148, 163, 184, 0.42);
+}
+
+/* Only subslots draw a crisp focus ring; root slot relies cleanly on .wps-line-row.active-line (no nested double blue borders!) */
+.wps-slot.is-subslot.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 1.6px rgba(56, 189, 248, 0.85);
+  border-style: solid;
+  border-color: transparent;
+}
+.wps-slot:not(.is-subslot).is-active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.wps-placeholder {
+  display: inline-block;
+  width: 11px;
+  height: 14px;
+  border: 1.2px dashed rgba(148, 163, 184, 0.6);
+  border-radius: 2px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.wps-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  background: #38bdf8;
+  margin: 0 0.5px;
+  border-radius: 1px;
+  animation: wpsBlink 1s steps(1) infinite;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+@keyframes wpsBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.wps-tok {
+  display: inline-block;
+  padding: 0 0.5px;
+  user-select: none;
+}
+.wps-tok.var { font-style: italic; }
+.wps-tok.op { padding: 0 4px; color: #93c5fd; font-style: normal; }
+.wps-tok.post { padding: 0 1px; color: var(--accent); font-style: normal; }
+.wps-tok.rel { padding: 0 5px; color: #fbbf24; font-style: normal; }
+.wps-tok.fn { font-style: normal; padding-right: 2px; color: #e2e8f0; }
+body.theme-light .wps-tok.op { color: #2563eb; }
+body.theme-light .wps-tok.rel { color: #d97706; }
+body.theme-light .wps-tok.fn { color: #0f172a; }
+
+/* 2D Fraction */
+.wps-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.wps-frac-num {
+  padding: 0 4px 2px;
+  border-bottom: 1.5px solid currentColor;
+  display: inline-flex;
+  justify-content: center;
+  min-width: 24px;
+}
+.wps-frac-den {
+  padding: 2px 4px 0;
+  display: inline-flex;
+  justify-content: center;
+  min-width: 24px;
+}
+.wps-frac .wps-slot { font-size: 0.86em; }
+
+/* Superscript, Subscript & Combination/Permutation */
+.wps-sup-wrap,
+.wps-sub-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  margin: 0 1px;
+}
+.wps-sup-exp {
+  font-size: 0.68em;
+  transform: translateY(-0.55em);
+  margin-left: 1px;
+}
+.wps-sub-idx {
+  font-size: 0.68em;
+  transform: translateY(0.28em);
+  margin-left: 1px;
+}
+
+.wps-comb-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 3px;
+}
+.wps-comb-scripts {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 1px;
+}
+.wps-comb-k .wps-slot,
+.wps-comb-n .wps-slot {
+  font-size: 0.64em;
+  min-height: 15px;
+  min-width: 16px;
+  padding: 0 2px;
+}
+
+/* Radical / Nth Root */
+.wps-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  margin: 0 3px;
+}
+.wps-root-idx {
+  font-size: 0.62em;
+  align-self: flex-start;
+  margin-right: -3px;
+  transform: translateY(-2px);
+}
+.wps-sqrt-rad {
+  font-size: 1.32em;
+  line-height: 1;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  margin-right: -1px;
+}
+.wps-sqrt-body {
+  border-top: 1.5px solid currentColor;
+  padding: 2px 4px 1px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Fences (Parentheses, Abs) */
+.wps-fence {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+}
+.wps-fence-d {
+  font-size: 1.25em;
+  line-height: 1;
+  color: var(--text-muted);
+  padding: 0 1px;
+}
+
+/* Big Operators: Integrals, Sum, Prod, Limit */
+.wps-bigop {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 4px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.04);
+}
+.wps-int-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.wps-int-sym {
+  font-size: 1.85em;
+  line-height: 0.9;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 400;
+}
+.wps-int-lims {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  margin-right: 3px;
+}
+.wps-int-lims .wps-slot {
+  font-size: 0.68em;
+  min-height: 18px;
+  min-width: 20px;
+  padding: 1px 4px;
+}
+.wps-mobile .wps-int-lims {
+  gap: 4px;
+}
+.wps-mobile .wps-int-lims .wps-slot,
+.wps-mobile .wps-stackop .wps-slot {
+  font-size: 0.8em;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+}
+
+.wps-diff-tail {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 3px;
+  font-style: italic;
+}
+.wps-diff-tail .wps-slot {
+  font-size: 0.85em;
+  min-width: 18px;
+  padding: 1px 3px;
+}
+.wps-mobile .wps-diff-tail .wps-slot {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 5px;
+}
+
+.wps-stackop {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 4px;
+}
+.wps-stackop .wps-slot {
+  font-size: 0.62em;
+  min-height: 16px;
+  min-width: 16px;
+  padding: 0 2px;
+}
+.wps-stack-sym {
+  font-size: 1.5em;
+  line-height: 0.95;
+  color: var(--accent);
+}
+.wps-stack-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.65em;
+}
+.wps-lim-word {
+  font-style: normal;
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.wps-eval-bar {
+  display: inline-flex;
+  align-items: flex-end;
+  border-left: 1.8px solid var(--accent);
+  padding-left: 3px;
+  margin-left: 2px;
+  min-height: 2em;
+  font-size: 0.68em;
+}
+
+/* Matrix / Determinant / Cases / System */
+.wps-mat-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  margin: 0 4px;
+}
+.wps-mat-br {
+  width: 6px;
+  border: 1.8px solid currentColor;
+}
+.wps-mat-br.l { border-right: none; border-radius: 3px 0 0 3px; }
+.wps-mat-br.r { border-left: none; border-radius: 0 3px 3px 0; }
+.wps-mat-br.bar { width: 2px; border: none; background: currentColor; margin: 0 3px; }
+.wps-mat-br.brace {
+  width: 10px;
+  border: none;
+  font-size: 2.1em;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.wps-mat-grid {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px 5px;
+}
+.wps-mat-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wps-mat-grid .wps-slot {
+  font-size: 0.8em;
+  min-width: 24px;
+}
+
+.wps-coord-pill {
+  font-size: 10px;
+  font-family: system-ui, sans-serif;
+  color: #a5b4fc;
+  background: rgba(129, 140, 248, 0.16);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-right: 3px;
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   CALCULATOR DECK: Ribbon + Standard 5x4 Ergonomic Numpad
+   ========================================================================== */
+.wps-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(290px, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.wps-mobile .wps-deck {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  flex-shrink: 0;
+}
+@media (max-width: 820px) {
+  .wps-deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1480px) {
+  body.mf-ai-open .wps-deck {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Scientific / Calculus / Matrix Ribbon */
+.wps-ribbon {
+  width: 100%;
+  max-width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+.wps-mobile .wps-ribbon {
+  padding: 6px 8px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.wps-ribbon.is-collapsed {
+  padding: 6px 10px;
+  gap: 0;
+}
+
+.wps-ribbon-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.wps-cat-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.wps-ribbon.is-collapsed .wps-cat-tabs {
+  padding-bottom: 0;
+}
+.wps-cat-tabs::-webkit-scrollbar { display: none; }
+
+.wps-cat-tab {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.14s;
+}
+.wps-mobile .wps-cat-tab {
+  padding: 4px 7px;
+  font-size: 11.5px;
+}
+.wps-cat-tab.wps-ribbon-toggle {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.1);
+}
+.wps-cat-tab.wps-ribbon-toggle.is-collapsed {
+  color: var(--accent);
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.12);
+}
+.wps-cat-tab.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.2));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.wps-cat-tab.wps-2nd-btn {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  padding: 5px 10px;
+  letter-spacing: 0.3px;
+}
+body.theme-light .wps-cat-tab.wps-2nd-btn { color: #b45309; }
+.wps-cat-tab.wps-2nd-btn.active {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
+/* ZERO horizontal scroll on BOTH Desktop and Mobile — clean compact 6-column grid! */
+.wps-palette {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.wps-mobile .wps-palette {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.wps-tpl-btn {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 0;
+  padding: 6px 2px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-main, var(--text, #f1f5f9));
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.07s, border-color 0.1s, background 0.1s;
+}
+.wps-tpl-btn.has-alt {
+  padding-top: 11px;
+}
+.wps-mobile .wps-tpl-btn {
+  min-width: 0;
+  padding: 3px 2px;
+  min-height: 38px;
+}
+.wps-mobile .wps-tpl-btn.has-alt {
+  padding-top: 10px;
+}
+.wps-tpl-btn.is-2nd-alt,
+.wps-key.is-2nd-alt {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+}
+.wps-tpl-btn.is-2nd-alt .wps-tpl-glyph,
+.wps-key.is-2nd-alt {
+  color: #fbbf24;
+}
+body.theme-light .wps-tpl-btn.is-2nd-alt .wps-tpl-glyph,
+body.theme-light .wps-key.is-2nd-alt {
+  color: #b45309;
+}
+.wps-tpl-alt-hint {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 7.5px;
+  line-height: 1;
+  color: rgba(251, 191, 36, 0.72);
+  font-family: "Cambria Math", Georgia, serif;
+  pointer-events: none;
+  max-width: calc(100% - 6px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.theme-light .wps-tpl-alt-hint {
+  color: rgba(180, 83, 9, 0.74);
+}
+.wps-tpl-btn:active,
+.wps-tpl-btn.is-pressed {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wps-tpl-btn:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.14);
+  }
+}
+.wps-tpl-btn.is-pressed {
+  transform: scale(0.95);
+}
+.wps-tpl-glyph {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 14px;
+  line-height: 1.12;
+  color: var(--accent);
+  font-weight: 700;
+}
+.wps-mobile .wps-tpl-glyph {
+  font-size: 13px;
+}
+.wps-tpl-lbl {
+  font-size: 9.8px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Standard Tactile Calculator Keypad Card */
+.wps-calc-pad {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wps-mobile .wps-calc-pad {
+  padding: 6px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.wps-nav-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.wps-nav-strip.has-syskb {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.wps-quick-alg {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.wps-key {
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-main, var(--text, #f1f5f9));
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.07s, border-color 0.1s, background 0.1s;
+}
+.wps-mobile .wps-key {
+  height: 34px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-key {
+  height: 30px;
+}
+.wps-key:active,
+.wps-key.is-pressed {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wps-key:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+}
+.wps-key.is-pressed {
+  transform: scale(0.95);
+}
+.wps-key.nav {
+  background: rgba(129, 140, 248, 0.12);
+  border-color: rgba(129, 140, 248, 0.28);
+  color: #c7d2fe;
+  font-size: 11.5px;
+}
+body.theme-light .wps-key.nav { color: #3730a3; }
+
+.wps-key.rel-eq {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+  font-size: 11.5px;
+}
+body.theme-light .wps-key.rel-eq { color: #b45309; }
+
+.wps-key.alg {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/* Classic 4x5 Big Calculator Numpad with Right-Column Vertical Operators (ZERO horizontal scrolling!) */
+.wps-numpad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-numpad {
+  gap: 5px;
+}
+
+.wps-nkey {
+  min-width: 0;
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-main, var(--text, #f1f5f9));
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.07s, border-color 0.1s, background 0.1s;
+}
+/* Daily mobile mode (ribbon collapsed): tall lush keys; scientific mode (ribbon open): compact balanced keys */
+.wps-mobile .wps-nkey {
+  height: clamp(54px, 7.6dvh, 66px);
+  font-size: 22px;
+  border-radius: 12px;
+}
+.wps-mobile .wps-nkey.op {
+  font-size: 24px;
+}
+.wps-mobile .wps-nkey.run {
+  font-size: 26px;
+}
+.wps-mobile .wps-nkey.danger {
+  font-size: 18px;
+}
+.wps-mobile .wps-nkey.fn {
+  font-size: 16px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey {
+  height: clamp(42px, 5.5dvh, 50px);
+  font-size: 19px;
+  border-radius: 10px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.op {
+  font-size: 21px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.run {
+  font-size: 23px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.danger {
+  font-size: 15px;
+}
+.wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.fn {
+  font-size: 14px;
+}
+.wps-nkey:active,
+.wps-nkey.is-pressed {
+  transform: scale(0.94);
+  filter: brightness(1.08);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wps-nkey.digit:hover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+  }
+  .wps-nkey.run:hover {
+    filter: brightness(1.08);
+  }
+}
+.wps-nkey.op {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: var(--accent);
+  font-size: 20px;
+}
+.wps-nkey.fn {
+  background: rgba(129, 140, 248, 0.14);
+  border-color: rgba(129, 140, 248, 0.32);
+  color: #c7d2fe;
+  font-size: 15px;
+}
+body.theme-light .wps-nkey.fn { color: #3730a3; }
+.wps-nkey.danger {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+  font-size: 16px;
+}
+body.theme-light .wps-nkey.danger { color: #dc2626; }
+.wps-nkey.run {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: transparent;
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
+}
+
+/* Collapsible Raw Expression / LaTeX Sync Drawer (Desktop inline <details>, Mobile on-demand bottom sheet!) */
+.wps-src-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 425;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(2px);
+}
+.wps-src-sheet-head {
+  display: none;
+}
+.wps-src-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  margin: 0 auto 6px;
+}
+.wps-src-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wps-source-fold {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: rgba(148, 163, 184, 0.04);
+}
+.wps-mobile .wps-source-fold {
+  display: none;
+}
+.wps-mobile .wps-source-fold[open],
+.wps-mobile .wps-source-fold.is-sheet-open {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 430;
+  background: var(--bg-elev, #111827);
+  border: none;
+  border-top: 1.5px solid var(--accent);
+  border-radius: 18px 18px 0 0;
+  padding: 10px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.58);
+}
+.wps-mobile .wps-source-fold summary {
+  display: none;
+}
+.wps-mobile .wps-src-sheet-head {
+  display: block;
+}
+.wps-source-fold summary {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+.wps-source-ta {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 54px;
+  background: var(--bg-input);
+  color: var(--text-main, var(--text, #f1f5f9));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* Landscape flat-screen 2-column split fallback (left 44% full-height formula canvas, right scrollable keypad deck) */
+@media (orientation: landscape) and (max-height: 540px) {
+  .wps-wrap.wps-mobile {
+    display: grid;
+    grid-template-columns: 44% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
+    align-items: stretch;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .wps-wrap.wps-mobile > .wps-canvas-card {
+    grid-column: 1;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .wps-wrap.wps-mobile > .wps-deck {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px;
+    padding-right: 1px;
+  }
+  .wps-wrap.wps-mobile > .wps-deck > .wps-ribbon,
+  .wps-wrap.wps-mobile > .wps-deck > .wps-calc-pad {
+    flex-shrink: 0;
+  }
+  .wps-wrap.wps-mobile .wps-calc-pad {
+    padding: 5px;
+    gap: 4px;
+  }
+  .wps-wrap.wps-mobile .wps-numpad,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-numpad {
+    gap: 4px;
+  }
+  .wps-wrap.wps-mobile .wps-key,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-key {
+    height: 26px;
+    font-size: 11.5px;
+  }
+  .wps-wrap.wps-mobile .wps-nkey,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey {
+    height: clamp(34px, 9.2dvh, 38px);
+    font-size: 16px;
+    border-radius: 9px;
+  }
+  .wps-wrap.wps-mobile .wps-nkey.op,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.op {
+    font-size: 18px;
+  }
+  .wps-wrap.wps-mobile .wps-nkey.run,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.run {
+    font-size: 19px;
+  }
+  .wps-wrap.wps-mobile .wps-nkey.danger,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.danger,
+  .wps-wrap.wps-mobile .wps-nkey.fn,
+  .wps-wrap.wps-mobile:not(.is-ribbon-collapsed) .wps-nkey.fn {
+    font-size: 13.5px;
+  }
+  .wps-wrap.wps-mobile .wps-tpl-btn {
+    min-height: 34px;
+  }
+}

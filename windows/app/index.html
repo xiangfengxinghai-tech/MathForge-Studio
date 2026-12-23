@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数绘工坊 MathForge — 科学计算 · 智能求解 · 2D/3D 图像 · 知识刷题</title>
+  <link rel="stylesheet" href="engine/math-typeset.css" />
+  <link rel="stylesheet" href="engine/wps-equation-editor.css" />
+  <link rel="stylesheet" href="engine/free-studio.css" />
+  <link rel="stylesheet" href="engine/graph-workbench.css" />
+  <link rel="stylesheet" href="engine/study-hub.css" />
+  <link rel="stylesheet" href="engine/ai-assistant.css" />
+  <link rel="stylesheet" href="desktop.css" />
+</head>
+<body class="theme-dark">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">∭</div>
+      <div class="brand-text">
+        <span class="brand-name">数绘工坊</span>
+        <span class="brand-sub">MathForge Studio</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainTabs" role="tablist">
+      <button type="button" class="nav-tab active" data-view="calc">
+        <svg class="mf-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+        <span>计算器</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="graph">
+        <svg class="mf-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16c2.5-6 5-9 7.5-3s4.5 1 6.5-7"/></svg>
+        <span>图像 (2D/3D)</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="study">
+        <svg class="mf-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+        <span>知识与刷题</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="action-btn back-study-btn" id="btnBackStudy" style="display:none;" title="返回刚才浏览的知识点章节">← 返回知识库</button>
+      <button type="button" class="action-btn ai-trigger" id="btnAiToggle" title="打开/关闭 AI 数学导师侧栏">
+        <svg class="mf-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+        <span>AI 导师</span>
+      </button>
+      <button type="button" class="action-btn icon-toggle" id="btnHaptic" title="按键震动：关" aria-label="按键震动" aria-pressed="false">
+        <svg class="mf-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8"/><line x1="11" y1="17" x2="13" y2="17"/></svg>
+      </button>
+      <button type="button" class="action-btn icon-toggle" id="btnSound" title="按键音效：关" aria-label="按键音效" aria-pressed="false">
+        <svg class="mf-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button type="button" class="action-btn" id="btnTheme" title="切换深色/学术白纸主题">
+        <svg class="mf-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span class="theme-lbl">白纸</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="view active" id="view-calc">
+      <div id="calcMount" class="view-mount"></div>
+    </section>
+
+    <section class="view" id="view-graph">
+      <div id="graphMount" class="view-mount"></div>
+    </section>
+
+    <section class="view" id="view-study">
+      <div id="studyMount" class="view-mount"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="engine/math-parser.js"></script>
+  <script src="engine/school-math-engine.js"></script>
+  <script src="engine/calculus-engine.js"></script>
+  <script src="engine/linalg-engine.js"></script>
+  <script src="engine/plot2d-engine.js"></script>
+  <script src="engine/plot3d-engine.js"></script>
+  <script src="engine/presets-and-symbols.js"></script>
+  <script src="engine/free-expr-engine.js"></script>
+  <script src="engine/wps-equation-editor.js"></script>
+  <script src="engine/free-studio.js"></script>
+  <script src="engine/graph-workbench.js"></script>
+  <script src="engine/study-hub.js"></script>
+  <script src="engine/ai-assistant.js"></script>
+  <script src="desktop.js"></script>
+</body>
+</html>

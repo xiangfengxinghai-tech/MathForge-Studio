@@ -1,0 +1,396 @@
+/* MathForge Offline Textbook LaTeX Typesetter Stylesheet */
+.mf-math {
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+  font-size: 1.06em;
+  line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1px;
+  vertical-align: middle;
+  color: inherit;
+}
+.mf-math-inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  vertical-align: middle;
+  column-gap: 4px;
+}
+.mf-math-inline.mf-multi-clause {
+  display: inline;
+  white-space: normal;
+}
+.mf-math-inline.mf-multi-clause > .mf-clause {
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.mf-math-inline.mf-multi-clause > .mf-clause:last-child {
+  margin-right: 0;
+}
+.mf-math-display {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 1.1em;
+  padding: 5px 2px;
+  row-gap: 10px;
+  column-gap: 12px;
+  overflow-x: auto;
+}
+.mf-atom {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mf-clause {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 1px;
+}
+.mf-clause.is-text-clause {
+  flex-wrap: wrap;
+  white-space: normal;
+  flex-shrink: 1;
+  max-width: 100%;
+  row-gap: 4px;
+}
+.mf-break {
+  flex-basis: 100%;
+  height: 0;
+}
+.mf-var { font-style: italic; padding-right: 0.5px; }
+.mf-num, .mf-rm, .mf-fn { font-style: normal; }
+.mf-rm { white-space: nowrap; }
+.mf-clause.is-text-clause .mf-rm { white-space: normal; word-break: break-word; }
+.mf-fn { padding: 0 2px; }
+.mf-atom > .mf-fn { padding-right: 0.5px; }
+.mf-bf { font-weight: 700; font-style: normal; }
+.mf-bb { font-weight: 600; font-style: normal; }
+.mf-bin { padding: 0 4px; }
+.mf-rel { padding: 0 7px; }
+.mf-punct { padding-right: 4px; }
+.mf-prime { font-style: normal; }
+
+/* Fractions — full-width fraction bar + distinct hierarchy for nested compound fractions */
+.mf-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  vertical-align: middle;
+  margin: 0 4px;
+  font-size: 0.92em;
+  line-height: 1.18;
+}
+.mf-frac-num {
+  width: 100%;
+  padding: 0 6px 3px;
+  border-bottom: 1.7px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.mf-frac-den {
+  width: 100%;
+  padding: 3px 6px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.mf-frac .mf-frac {
+  font-size: 0.82em;
+  margin: 1px 2px;
+}
+.mf-frac .mf-frac .mf-frac-num {
+  border-bottom-width: 1px;
+  padding: 0 3px 1.5px;
+}
+.mf-frac .mf-frac .mf-frac-den {
+  padding: 1.5px 3px 0;
+}
+
+/* Square root — stretchy SVG radical aligned flush to overbar, never detaches across lines */
+.mf-sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin: 0 3px;
+  vertical-align: middle;
+}
+.mf-sqrt-idx {
+  font-size: 0.66em;
+  align-self: flex-start;
+  margin-right: -3px;
+  margin-top: -1px;
+  line-height: 1;
+}
+.mf-sqrt-svg {
+  width: 0.72em;
+  min-width: 10px;
+  max-width: 16px;
+  height: auto;
+  align-self: stretch;
+  flex-shrink: 0;
+  display: block;
+  margin-right: -0.5px;
+  overflow: visible;
+}
+.mf-sqrt-sign {
+  font-size: 1.15em;
+  line-height: 1;
+  margin-right: -1px;
+}
+.mf-sqrt-body {
+  border-top: 1.5px solid currentColor;
+  padding: 2px 4px 1px 3px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* Integrals (single, double, triple, closed) */
+.mf-int-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin: 0 3px 0 1px;
+}
+.mf-int-svg {
+  display: inline-block;
+  flex-shrink: 0;
+  color: inherit;
+}
+.mf-int-lims {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-left: -1px;
+  margin-right: 3px;
+  font-size: 0.68em;
+  line-height: 1.05;
+}
+.mf-int-sup { align-self: flex-start; margin-top: -2px; }
+.mf-int-sub { align-self: flex-start; margin-bottom: -2px; }
+
+/* Sum / Prod / Lim */
+.mf-stackop, .mf-limop {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin: 0 4px;
+  line-height: 1.05;
+}
+.mf-op-sym { font-size: 1.55em; line-height: 0.95; }
+.mf-op-word { font-style: normal; font-size: 1.0em; }
+.mf-op-sup, .mf-op-sub { font-size: 0.66em; }
+
+/* Scripts */
+.mf-subsup {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 0.72em;
+  line-height: 1.05;
+  margin-left: 0.5px;
+  vertical-align: middle;
+}
+.mf-sup-only, .mf-sub-only {
+  font-size: 0.74em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.mf-sup-only { transform: translateY(-0.42em); margin-left: 0.5px; margin-right: 1px; }
+.mf-sub-only { transform: translateY(0.28em); margin-left: 0.5px; margin-right: 1px; }
+
+/* Fences */
+.mf-fence {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.mf-fence-d {
+  font-size: 1.25em;
+  font-weight: 300;
+  padding: 0 1px;
+}
+.mf-fence-inner {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+/* Matrices & Determinants */
+.mf-matrix-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin: 2px 4px;
+  vertical-align: middle;
+}
+.mf-matrix-grid {
+  display: inline-table;
+  border-collapse: collapse;
+  padding: 2px 4px;
+}
+.mf-matrix-row { display: table-row; }
+.mf-matrix-cell {
+  display: table-cell;
+  text-align: center;
+  padding: 2px 7px;
+  vertical-align: middle;
+}
+.mf-aug-div {
+  border-left: 1.4px solid currentColor;
+  padding-left: 10px;
+}
+.mf-delim {
+  display: inline-block;
+  width: 6px;
+  min-height: 100%;
+}
+.mf-delim-lbracket {
+  border-left: 1.6px solid currentColor;
+  border-top: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+}
+.mf-delim-rbracket {
+  border-right: 1.6px solid currentColor;
+  border-top: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+}
+.mf-delim-lparen {
+  width: 7px;
+  border-left: 1.8px solid currentColor;
+  border-radius: 50% 0 0 50% / 35% 0 0 35%;
+}
+.mf-delim-rparen {
+  width: 7px;
+  border-right: 1.8px solid currentColor;
+  border-radius: 0 50% 50% 0 / 0 35% 35% 0;
+}
+.mf-delim-bar {
+  width: 3px;
+  border-left: 1.6px solid currentColor;
+  margin: 0 2px;
+}
+.mf-delim-dbar {
+  width: 5px;
+  border-left: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  margin: 0 2px;
+}
+.mf-delim-lbrace {
+  width: 8px;
+  border-left: 2px solid currentColor;
+  border-radius: 6px 0 0 6px;
+}
+
+/* Accents */
+.mf-overline { border-top: 1.2px solid currentColor; padding-top: 1px; }
+.mf-vec { position: relative; display: inline-block; }
+.mf-vec::before { content: "→"; position: absolute; top: -0.68em; left: 50%; transform: translateX(-50%); font-size: 0.65em; }
+.mf-hat { position: relative; display: inline-block; }
+.mf-hat::before { content: "^"; position: absolute; top: -0.58em; left: 50%; transform: translateX(-50%); font-size: 0.72em; }
+.mf-boxed { border: 1.4px solid currentColor; padding: 3px 8px; border-radius: 4px; }
+
+/* Extensible labeled arrows (\xrightarrow / \xleftarrow) */
+.mf-xarrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 5px;
+  padding: 0 2px;
+  line-height: 1;
+  min-width: 1.9em;
+}
+.mf-xarrow-top, .mf-xarrow-bot {
+  font-size: 0.68em;
+  line-height: 1.15;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.mf-xarrow-bar {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  margin: 1px 0;
+  line-height: 0.72;
+}
+.mf-xarrow-line {
+  flex: 1;
+  min-width: 14px;
+  height: 1.4px;
+  background: currentColor;
+  margin-right: -3px;
+}
+.mf-xarrow-left .mf-xarrow-line {
+  margin-right: 0;
+  margin-left: -3px;
+}
+.mf-xarrow-head {
+  font-size: 0.96em;
+  line-height: 0.72;
+}
+
+/* Mobile & narrow-viewport compact math sizing and tightened operator rhythm */
+.mf-study-mobile .mf-math-display,
+.mfs-mobile .mf-math-display {
+  font-size: clamp(14.5px, 3.85vw, 15.8px);
+  row-gap: 10px;
+  column-gap: 12px;
+}
+.mf-study-mobile .mf-rel,
+.mfs-mobile .mf-rel {
+  padding: 0 4px;
+}
+.mf-study-mobile .mf-bin,
+.mfs-mobile .mf-bin {
+  padding: 0 2.5px;
+}
+.mf-study-mobile .mf-frac,
+.mfs-mobile .mf-frac {
+  margin: 0 2px;
+}
+.mf-study-mobile .mf-frac-num,
+.mfs-mobile .mf-frac-num {
+  padding: 0 4px 2.5px;
+}
+.mf-study-mobile .mf-frac-den,
+.mfs-mobile .mf-frac-den {
+  padding: 2.5px 4px 0;
+}
+.mf-study-mobile .mf-sqrt,
+.mfs-mobile .mf-sqrt {
+  margin: 0 2px;
+}
+@media (max-width: 640px) {
+  .mf-math-display {
+    font-size: clamp(14.5px, 3.85vw, 15.8px);
+  }
+  .mf-rel { padding: 0 4px; }
+  .mf-bin { padding: 0 2.5px; }
+  .mf-frac { margin: 0 2px; }
+  .mf-frac-num { padding: 0 4px 2.5px; }
+  .mf-frac-den { padding: 2.5px 4px 0; }
+  .mf-sqrt { margin: 0 2px; }
+}

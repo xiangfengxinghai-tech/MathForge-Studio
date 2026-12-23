@@ -1,0 +1,595 @@
+/* MathForge Unified Knowledge, Encyclopedia, Practice & Presets Hub (ONLY stage-partitioned area!) */
+.mf-study-shell {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mf-study-nav {
+  width: 310px;
+  flex-shrink: 0;
+  background: var(--bg-elev, #111827);
+  border-right: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+/* Primary Stage Partition: 🎒 初高中 vs 🎓 大学 */
+.mf-major-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-input, #0e1525);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+}
+.mf-major-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  padding: 8px 6px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.mf-major-btn.active {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #0b101b;
+}
+
+.mf-study-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.mf-study-sbtn {
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  background: var(--bg-card, #162033);
+  color: var(--text-muted, #94a3b8);
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.14s;
+}
+.mf-study-sbtn:hover { color: var(--text, #f1f5f9); border-color: var(--accent, #38bdf8); }
+.mf-study-sbtn.active {
+  background: var(--accent-bg, rgba(56, 189, 248, 0.16));
+  border-color: var(--accent, #38bdf8);
+  color: var(--accent, #38bdf8);
+}
+
+.mf-study-search {
+  position: relative;
+  display: flex;
+  gap: 6px;
+}
+.mf-study-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--bg-input, #0e1525);
+  color: var(--text, #f1f5f9);
+  font-size: 12.5px;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.mf-study-search input:focus { border-color: var(--accent, #38bdf8); outline: none; }
+
+.mf-study-chap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mf-study-chap-btn {
+  text-align: left;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+  background: var(--bg-card, #162033);
+  color: var(--text, #f1f5f9);
+  border-radius: 11px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.mf-study-chap-btn:hover { border-color: var(--accent, #38bdf8); }
+.mf-study-chap-btn.active {
+  border-color: var(--accent, #38bdf8);
+  background: var(--accent-bg, rgba(56, 189, 248, 0.15));
+}
+.mf-study-chap-title { font-size: 12.8px; font-weight: 700; line-height: 1.35; }
+.mf-study-chap-meta { font-size: 11px; color: var(--text-muted, #94a3b8); margin-top: 3px; }
+
+/* Main Content Stage */
+.mf-study-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 22px 60px;
+  background: var(--bg, #0b101b);
+}
+.mf-study-head {
+  max-width: 960px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mf-study-head h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text, #f1f5f9); }
+.mf-study-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted, #94a3b8); line-height: 1.5; }
+
+.mf-sec-h {
+  margin: 14px 0 9px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent, #38bdf8);
+}
+
+.mf-study-subtabs {
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.16));
+}
+.mf-study-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: var(--bg-card, #162033);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  border-radius: 10px;
+  padding: 3px;
+  gap: 4px;
+}
+.mf-study-segbtn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mf-study-segbtn.active {
+  background: var(--accent, #38bdf8);
+  color: #04111f;
+}
+body.theme-light .mf-study-segbtn.active { color: #ffffff; }
+
+/* Formula & Concept Cards */
+.mf-formula-grid {
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+.mf-fcard {
+  background: var(--bg-card, #162033);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  border-radius: 13px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.mf-fcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mf-fcard-name { font-size: 14.5px; font-weight: 800; color: var(--text, #f1f5f9); }
+.mf-fcard-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--accent-bg, rgba(56, 189, 248, 0.15));
+  color: var(--accent, #38bdf8);
+  white-space: nowrap;
+}
+.mf-fcard-math {
+  background: var(--bg-input, #0e1525);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.14));
+  border-left: 2.5px solid rgba(56, 189, 248, 0.55);
+  border-radius: 9px;
+  padding: 11px 13px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+body.theme-light .mf-fcard-math {
+  border-left-color: rgba(2, 132, 199, 0.55);
+}
+.mf-fcard-math::-webkit-scrollbar { height: 5px; }
+.mf-fcard-math::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 999px; }
+.mf-fcard-note {
+  font-size: 13.2px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.7;
+}
+.mf-fcard-note .mf-math-inline,
+.mf-pcard-fb .mf-math-inline {
+  color: var(--text, #f1f5f9);
+  font-weight: 500;
+}
+.mf-fcard-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mf-study-actbtn {
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.13);
+  color: var(--accent, #38bdf8);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mf-study-actbtn:hover { background: var(--accent, #38bdf8); color: #04111f; }
+
+/* Classic Presets Grid */
+.mf-preset-grid {
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.mf-preset-card {
+  text-align: left;
+  background: var(--bg-card, #162033);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  border-radius: 12px;
+  padding: 12px 13px;
+  color: var(--text, #f1f5f9);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: all 0.14s;
+}
+.mf-preset-card:hover {
+  border-color: var(--accent, #38bdf8);
+  background: rgba(56, 189, 248, 0.08);
+}
+.mf-preset-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mf-preset-name { font-size: 13px; font-weight: 700; }
+.mf-preset-desc { font-size: 11.5px; color: var(--text-muted, #94a3b8); font-family: ui-monospace, Consolas, monospace; }
+
+/* Exercise Cards */
+.mf-prob-list {
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.mf-pcard {
+  background: var(--bg-card, #162033);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.18));
+  border-left: 3px solid var(--accent, #38bdf8);
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+.mf-pcard.is-blank { border-left-color: #a78bfa; }
+.mf-pcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mf-pcard-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mf-pcard-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+.mf-diff-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.mf-diff-tag.is-easy { background: rgba(52, 211, 153, 0.14); color: #34d399; }
+.mf-diff-tag.is-mid  { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+.mf-diff-tag.is-hard { background: rgba(244, 114, 182, 0.16); color: #f472b6; }
+body.theme-light .mf-diff-tag.is-easy { color: #059669; }
+body.theme-light .mf-diff-tag.is-mid  { color: #b45309; }
+body.theme-light .mf-diff-tag.is-hard { color: #be185d; }
+.mf-solved-dot {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.mf-solved-dot.ok  { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+.mf-solved-dot.bad { background: rgba(251, 113, 133, 0.18); color: #fb7185; }
+.mf-pcard.is-solved-ok { border-left-color: #34d399; }
+.mf-pcard.is-solved-bad { border-left-color: #fb7185; }
+.mf-practice-statsbar {
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--bg-card, #162033);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+}
+.mf-pstats-txt {
+  font-size: 12.2px;
+  color: var(--text-muted, #94a3b8);
+}
+.mf-pstats-txt strong {
+  color: var(--accent, #38bdf8);
+}
+.mf-pfilt-row {
+  max-width: 960px;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.mf-ans-toggle.active {
+  border-color: var(--accent, #38bdf8);
+  background: var(--accent-bg, rgba(56, 189, 248, 0.16));
+  color: var(--accent, #38bdf8);
+}
+.mf-blank-syms {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.mf-bsym-btn {
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--bg-input, #0e1525);
+  color: var(--accent, #38bdf8);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: "Cambria Math", Georgia, serif;
+  cursor: pointer;
+}
+.mf-bsym-btn:hover,
+.mf-bsym-btn:active {
+  border-color: var(--accent, #38bdf8);
+  background: rgba(56, 189, 248, 0.16);
+}
+.mf-empty-wrong {
+  max-width: 960px;
+  padding: 20px 14px;
+  border-radius: 12px;
+  background: var(--bg-card, #162033);
+  border: 1px dashed var(--border, rgba(148, 163, 184, 0.25));
+  color: var(--text-muted, #94a3b8);
+  font-size: 13px;
+  text-align: center;
+}
+.mf-pcard.is-blank .mf-pcard-tag { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+.mf-pcard-q {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.68;
+  color: var(--text, #f1f5f9);
+  margin-bottom: 10px;
+}
+.mf-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 7px;
+}
+.mf-copt {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+  background: var(--bg-input, #0e1525);
+  color: var(--text, #f1f5f9);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.mf-copt:hover { border-color: var(--accent, #38bdf8); }
+.mf-copt.ok { border-color: #34d399; background: rgba(52, 211, 153, 0.18); color: #34d399; font-weight: 700; }
+.mf-copt.bad { border-color: #fb7185; background: rgba(251, 113, 133, 0.16); color: #fb7185; }
+
+.mf-blank-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mf-blank-row input {
+  flex: 1;
+  min-width: 150px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--bg-input, #0e1525);
+  color: var(--text, #f1f5f9);
+  font-size: 13.5px;
+  font-family: Consolas, "Segoe UI", monospace;
+}
+.mf-blank-btn {
+  border: none;
+  background: var(--accent, #38bdf8);
+  color: #04111f;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+body.theme-light .mf-blank-btn { color: #ffffff; }
+.mf-ans-toggle {
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--bg-input, #0e1525);
+  color: var(--text-muted, #94a3b8);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mf-ans-toggle:hover { border-color: var(--accent, #38bdf8); color: var(--accent, #38bdf8); }
+
+.mf-pcard-fb {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg-input, #0e1525);
+  border-left: 3px solid var(--accent, #38bdf8);
+  font-size: 13.2px;
+  line-height: 1.68;
+  color: var(--text, #f1f5f9);
+}
+.mf-pcard-fb.ok { border-left-color: #34d399; }
+.mf-pcard-fb.bad { border-left-color: #fb7185; }
+
+/* Mobile Compact Study Layout — Slim single-row chrome, 65%+ viewport for formulas & practice! */
+.mf-study-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 7px 10px 28px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.mf-stage-bar-m {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-input, #0e1525);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+}
+.mf-stpill-m {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  padding: 6px 4px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+.mf-stpill-m.active {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+}
+.mf-stdiv-m {
+  width: 1px;
+  height: 16px;
+  background: var(--border, rgba(148, 163, 184, 0.25));
+  flex-shrink: 0;
+}
+.mf-study-mobile .mf-study-search input {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.mf-study-mobile .mf-study-head {
+  margin-bottom: 6px;
+}
+.mf-study-mobile .mf-study-head h2 {
+  font-size: 15px;
+}
+.mf-study-mobile .mf-study-head p {
+  display: none;
+}
+.mf-study-mobile .mf-study-subtabs {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+}
+.mf-study-mobile .mf-study-seg {
+  width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 3px;
+}
+.mf-study-mobile .mf-study-seg::-webkit-scrollbar { display: none; }
+.mf-study-mobile .mf-study-segbtn {
+  flex: 1 0 auto;
+  padding: 5px 8px;
+  font-size: 11.8px;
+  white-space: nowrap;
+}
+.mf-study-mobile .mf-study-chap-strip {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 1px;
+  scrollbar-width: none;
+}
+.mf-study-mobile .mf-study-chap-strip::-webkit-scrollbar { display: none; }
+.mf-study-mobile .mf-study-chap-pill {
+  flex-shrink: 0;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  background: var(--bg-card, #162033);
+  color: var(--text-muted, #94a3b8);
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11.8px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mf-study-mobile .mf-study-chap-pill.active {
+  border-color: var(--accent, #38bdf8);
+  background: var(--accent-bg, rgba(56, 189, 248, 0.16));
+  color: var(--accent, #38bdf8);
+}
+.mf-study-mobile .mf-formula-grid,
+.mf-study-mobile .mf-preset-grid,
+.mf-study-mobile .mf-choice-grid {
+  grid-template-columns: 1fr;
+}
+.mf-study-mobile .mf-fcard-math {
+  padding: 11px 11px;
+}
+.mf-study-mobile .mf-fcard-math .mf-math-display {
+  font-size: clamp(14.5px, 3.85vw, 15.8px);
+}

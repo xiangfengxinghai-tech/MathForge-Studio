@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized Triple Integral Mark -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M39,28 C34,26 32,32 31,42 L28,66 C27,76 25,82 20,80" />
+    <path
+        android:strokeColor="#818CF8"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M59,28 C54,26 52,32 51,42 L48,66 C47,76 45,82 40,80" />
+    <path
+        android:strokeColor="#34D399"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M79,28 C74,26 72,32 71,42 L68,66 C67,76 65,82 60,80" />
+</vector>

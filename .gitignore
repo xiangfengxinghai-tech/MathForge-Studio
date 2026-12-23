@@ -1,0 +1,27 @@
+# Build & release distribution outputs (published via GitHub Releases)
+dist/
+*.apk
+*.aab
+*.ap_
+*.exe
+*.zip
+
+# Android local SDK config & Gradle build caches
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/手机端效果预览.html
+android/.idea/
+*.iml
+*.jks
+*.keystore
+
+# Windows / macOS / IDE metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>数绘工坊 MathForge — 移动科学计算与图像工坊</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="engine/math-typeset.css" />
+  <link rel="stylesheet" href="engine/wps-equation-editor.css" />
+  <link rel="stylesheet" href="engine/free-studio.css" />
+  <link rel="stylesheet" href="engine/graph-workbench.css" />
+  <link rel="stylesheet" href="engine/study-hub.css" />
+  <link rel="stylesheet" href="engine/ai-assistant.css" />
+  <link rel="stylesheet" href="mobile.css" />
+</head>
+<body class="theme-dark">
+  <!-- Optional Splash Cover (hidden by default for instant startup; shown only with ?splash=1) -->
+  <div id="mSplashOverlay" class="m-splash-overlay" style="display:none;">
+    <img src="assets/app_cover.png" alt="数绘工坊封面" />
+    <button type="button" class="m-splash-skip" id="mSplashSkip">进入工坊 ›</button>
+  </div>
+
+  <!-- Compact Mobile Top Header -->
+  <header class="m-header">
+    <div class="m-h-left">
+      <button type="button" class="m-back-btn" id="mBackBtn" style="display:none;" title="返回上一页">‹</button>
+      <div class="m-brand">
+        <span class="m-brand-ico">∭</span>
+        <span class="m-brand-name">数绘工坊</span>
+      </div>
+    </div>
+    <div class="m-h-right">
+      <button type="button" class="m-hbtn ai-btn" id="mBtnAi" title="AI 数学导师">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span>AI 导师</span>
+      </button>
+      <button type="button" class="m-hbtn icon-only" id="mBtnHaptic" title="按键震动：关" aria-label="按键震动" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8"/><line x1="11" y1="17" x2="13" y2="17"/></svg>
+      </button>
+      <button type="button" class="m-hbtn icon-only" id="mBtnSound" title="按键音效：关" aria-label="按键音效" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button type="button" class="m-hbtn icon-only" id="mBtnTheme" title="切换主题" aria-label="切换主题">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Mobile Pages (3 Unified Top-Level Modules Matching Desktop 1:1!) -->
+  <main class="m-main">
+    <section class="m-page active" id="mpage-calc">
+      <div id="mCalcMount" class="m-mount"></div>
+    </section>
+
+    <section class="m-page" id="mpage-graph">
+      <div id="mGraphMount" class="m-mount"></div>
+    </section>
+
+    <section class="m-page" id="mpage-study">
+      <div id="mStudyMount" class="m-mount"></div>
+    </section>
+  </main>
+
+  <!-- Clean 3-Item Bottom Navigation Bar -->
+  <nav class="m-tabbar" id="mTabbar">
+    <button type="button" class="m-tab active" data-page="calc">
+      <span class="m-tab-ico">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+      </span>
+      <span class="m-tab-lbl">计算器</span>
+    </button>
+    <button type="button" class="m-tab" data-page="graph">
+      <span class="m-tab-ico">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16c2.5-6 5-9 7.5-3s4.5 1 6.5-7"/></svg>
+      </span>
+      <span class="m-tab-lbl">图像</span>
+    </button>
+    <button type="button" class="m-tab" data-page="study">
+      <span class="m-tab-ico">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+      </span>
+      <span class="m-tab-lbl">知识刷题</span>
+    </button>
+  </nav>
+
+  <div class="m-toast" id="mToast"></div>
+
+  <script src="engine/math-parser.js"></script>
+  <script src="engine/school-math-engine.js"></script>
+  <script src="engine/calculus-engine.js"></script>
+  <script src="engine/linalg-engine.js"></script>
+  <script src="engine/plot2d-engine.js"></script>
+  <script src="engine/plot3d-engine.js"></script>
+  <script src="engine/presets-and-symbols.js"></script>
+  <script src="engine/free-expr-engine.js"></script>
+  <script src="engine/wps-equation-editor.js"></script>
+  <script src="engine/free-studio.js"></script>
+  <script src="engine/graph-workbench.js"></script>
+  <script src="engine/study-hub.js"></script>
+  <script src="engine/ai-assistant.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

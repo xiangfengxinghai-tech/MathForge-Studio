@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B101B">
+
+    <!-- Dedicated Inset-Safe Wrapper: WebView itself ignores View.setPadding(), so applying
+         statusBars + displayCutout + IME (soft keyboard) insets on this container guarantees
+         zero status-bar overlap AND shrinks the WebView cleanly above the soft keyboard! -->
+    <FrameLayout
+        android:id="@+id/webContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0B101B">
+
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- Full-Bleed Native Branded App Launch Cover -->
+    <ImageView
+        android:id="@+id/splashCover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/app_name"
+        android:scaleType="centerCrop"
+        android:src="@drawable/app_cover" />
+</FrameLayout>
